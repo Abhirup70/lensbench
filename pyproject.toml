@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lensbench"
+version = "0.1.0"
+description = "Efficient, uncertainty-aware deep learning for dark matter substructure in strong gravitational lensing"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Abhirup Majumder", email = "abhirup.majumder25@gmail.com" }]
+dependencies = [
+  "certifi",
+  "numpy",
+  "torch>=2.4",
+  "torchvision",
+  "scikit-learn",
+  "matplotlib",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+data = ["gdown"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
