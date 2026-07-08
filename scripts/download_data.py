@@ -5,12 +5,16 @@ Datasets:
   lenses-sample   Small (~5 MB) real DeepLense sample published in the
                   ML4SCI_GSoC GitHub repo (simulated strong-lensing images
                   with and without substructure). Good for wiring tests.
-  model1          Full DeepLense multi-class set (no_sub/cdm/axion, ~30k
-                  single-channel .npy images per class). Distributed through
-                  Google Drive links in the ML4SCI GSoC DeepLense test
-                  instructions (https://github.com/ML4SCI/DeepLense). Find the
-                  current link there and pass the Drive file id via
-                  --gdrive-id (needs `pip install gdown`).
+  model1          Full DeepLense multi-class set (no_sub/cdm/axion, 30k
+                  single-channel .npy images per class). Distributed as Google
+                  Drive archives from the canonical DeepLenseSim repo
+                  (https://github.com/mwt5345/DeepLenseSim, Model_I):
+                  training id 1QMVLpqag6S9JWqzmGM_pK4C0F1eBVIfV (30k/class),
+                  testing id 1rUAKLLS3p9jDaL9R9m84JVKvMcUuVsO1 (5k/class).
+                  Pass the id via --gdrive-id (needs `pip install gdown`).
+                  Note: these popular links frequently hit Google Drive's
+                  "too many accesses" quota; if gdown fails, download in a
+                  browser and drop the archive into data/.
 """
 
 import argparse

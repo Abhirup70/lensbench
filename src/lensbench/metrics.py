@@ -75,23 +75,51 @@ def mc_dropout_probs(model: nn.Module, loader, device, passes: int = 20):
     return torch.stack(all_probs).mean(0), labels
 
 
-def summarize(logits: torch.Tensor, labels: torch.Tensor, n_classes: int) -> dict:
+def nll(probs: torch.Tensor, labels: torch.Tensor) -> float:
+    """Mean negative log-likelihood from a probability matrix (a proper score)."""
+    p = probs[torch.arange(len(labels)), labels].clamp_min(1e-12)
+    return float(-p.log().mean())
+
+
+def summarize_probs(probs: torch.Tensor, labels: torch.Tensor, n_classes: int) -> dict:
+    """Metrics from an averaged probability matrix (for ensembles / MC dropout,
+    where there is no single logit tensor to temperature-scale)."""
     from sklearn.metrics import confusion_matrix, roc_auc_score
 
-    probs = logits.softmax(1)
     pred = probs.argmax(1)
-    try:
-        if probs.shape[1] == 2:
-            auc = float(roc_auc_score(labels.numpy(), probs[:, 1].numpy()))
-        else:
-            auc = float(roc_auc_score(labels.numpy(), probs.numpy(), multi_class="ovr", average="macro"))
-    except ValueError:
-        auc = float("nan")  # a class can be absent in tiny smoke runs
+    present = torch.unique(labels)
+    if not torch.isfinite(probs).all() or len(present) < 2:
+        # AUC is undefined with a single class present, and unreliable if the
+        # probabilities are non-finite (a diverged run); report NaN rather than
+        # crashing so the rest of the sweep still completes.
+        auc = float("nan")
+    elif probs.shape[1] == 2:
+        auc = float(roc_auc_score(labels.numpy(), probs[:, 1].numpy()))
+    else:
+        auc = float(
+            roc_auc_score(labels.numpy(), probs.numpy(), multi_class="ovr", average="macro")
+        )
     return {
         "accuracy": float(pred.eq(labels).float().mean()),
         "macro_auc_ovr": auc,
         "ece": ece(probs, labels),
+        "nll": nll(probs, labels),
         "confusion_matrix": confusion_matrix(
             labels.numpy(), pred.numpy(), labels=list(range(n_classes))
         ).tolist(),
     }
+
+
+def summarize(logits: torch.Tensor, labels: torch.Tensor, n_classes: int) -> dict:
+    import warnings
+
+    if not torch.isfinite(logits).all():
+        n_bad = int((~torch.isfinite(logits).all(1)).sum())
+        warnings.warn(
+            f"{n_bad}/{len(logits)} validation logits are non-finite (NaN/inf); "
+            "AUC/ECE will be unreliable. This usually means training diverged "
+            "(try a lower --lr) or an MPS numerical issue — rerun on cpu/cuda.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+    return summarize_probs(logits.softmax(1), labels, n_classes)

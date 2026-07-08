@@ -1,0 +1,125 @@
+% LensBench --- NeurIPS ML4PS workshop short paper (4 pages + refs).
+% Target: https://ml4physicalsciences.github.io/  (check the current year's
+% style file; ML4PS historically uses the NeurIPS style.)
+%
+% STATUS: scaffold. Every \TODO and every bracketed [number] is a placeholder
+% to be filled from runs/<sweep>/results.txt once the Model I experiments run.
+% The honesty rule from docs/PAPER_PLAN.md applies: report what we find.
+
+\documentclass{article}
+\usepackage[preprint]{neurips_2024} % swap for the workshop's style file
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\usepackage{xcolor}
+
+\title{LensBench: How Far Do Compact, Calibrated Models Go on\\
+Dark Matter Substructure Classification?}
+
+\author{%
+  Abhirup Majumder \\
+  \texttt{abhirup.majumder25@gmail.com} \\
+  % \And co-authors / affiliation \TODO{affiliation}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Deep learning classifiers for dark matter substructure in strong gravitational
+lensing images keep growing in size, yet published work rarely reports whether
+their predicted probabilities are trustworthy (calibration) or what they cost
+to train. We present \textbf{LensBench}, an open benchmark that measures
+compact architectures against heavyweight baselines on the public DeepLense
+Model~I dataset (\texttt{no\_sub}/\texttt{cdm}/\texttt{axion}), reporting
+accuracy, macro AUC, expected calibration error (ECE) before and after
+temperature scaling, negative log-likelihood, deep-ensemble and MC-dropout
+uncertainty, parameter count, and wall-clock training time on consumer
+hardware. \TODO{one-sentence headline result --- do NOT write until numbers
+exist; the current hypothesis is that compact models recover most of the
+accuracy at a fraction of the cost and post-hoc calibration closes most of the
+trust gap, but the paper reports what we actually find.} All code, configs, and
+trained checkpoints are released at
+\url{https://github.com/Abhirup70/lensbench}.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+Strong gravitational lenses distort the light of background galaxies, and the
+distortion carries fingerprints of dark matter substructure that discriminate
+between dark matter models~\cite{massey2010, bertone2016}. The DeepLense
+simulations pose this as three-way classification~\cite{alexander2020morph}.
+With Rubin/LSST expected to deliver a flood of lenses~\cite{lsst2026nre},
+classifiers that (i) are cheap enough to run at survey scale and (ii) emit
+\emph{trustworthy} probabilities for candidate prioritization become
+practically important. Most published models optimize accuracy alone.
+
+\paragraph{Contributions.}
+(1) An open, reproducible benchmark harness (model~$\times$~seed sweeps with
+mean$\pm$std, deep ensembles, MC dropout, temperature scaling).
+(2) A calibration study --- to our knowledge the first to report ECE on this
+benchmark. (3) An accuracy-vs-cost analysis of compact models against a
+ResNet-18 baseline \TODO{and the published MAE model~\cite{deeplense_mae2025}
+if reproducible}.
+
+\section{Data and Methods}
+\label{sec:methods}
+\paragraph{Data.} DeepLense Model~I: 30k images/class training, 5k/class test,
+$150\times150$ single-channel, Gaussian PSF, SNR$\approx$25, three classes
+(\texttt{no\_sub}, \texttt{cdm}, \texttt{axion})~\cite{alexander2020morph}.
+Per-image standardization; \TODO{state final train/val/test protocol}.
+
+\paragraph{Models.} A compact CNN ($\sim$0.3M params) and an adapted ResNet-18
+($\sim$11M)~\cite{he2016resnet}, both single-channel with a dropout head.
+
+\paragraph{Uncertainty and calibration.} Temperature
+scaling~\cite{guo2017calibration}, MC dropout~\cite{gal2016dropout}, and
+deep ensembles~\cite{lakshminarayanan2017ensembles}. We report ECE (15-bin,
+top-label), NLL, and macro one-vs-rest AUC. Each cell is averaged over
+$\geq$3 seeds with a pinned validation split so ensemble members share
+evaluation examples.
+
+\section{Results}
+\label{sec:results}
+\TODO{fill from runs/sweep-model1/results.txt}
+
+\begin{table}[h]
+\centering
+\caption{Model~I validation results (mean$\pm$std over seeds).
+\TODO{regenerate from results.json}}
+\label{tab:main}
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Params & Accuracy & Macro AUC & ECE & ECE (post-T) \\
+\midrule
+Compact CNN & 0.3M & [.]$\pm$[.] & [.]$\pm$[.] & [.] & [.] \\
+ResNet-18   & 11M  & [.]$\pm$[.] & [.]$\pm$[.] & [.] & [.] \\
+Deep ensemble (compact) & 0.3M$\times$K & [.] & [.] & [.] & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% \begin{figure}[h] reliability diagrams + accuracy-vs-params Pareto plot
+% \TODO{generate from sweep outputs} \end{figure}
+
+\section{Discussion and Limitations}
+\label{sec:discussion}
+\TODO{honest read of the numbers. If big models win, say so. Note that
+synthetic simulations may not transfer to real survey data; calibration is
+measured in-distribution only.}
+
+\section*{Reproducibility}
+Code, configs, seeds, and checkpoints:
+\url{https://github.com/Abhirup70/lensbench}. Every table entry is regenerated
+by \texttt{python -m lensbench.sweep}.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

@@ -29,6 +29,11 @@ python3 -m venv .venv
 
 # full multi-class dataset (see scripts/download_data.py --dataset model1)
 .venv/bin/python -m lensbench.train --data-dir data/model1 --epochs 20
+
+# fill the experiment matrix: models x seeds, with deep-ensemble UQ,
+# aggregated as mean +/- std into runs/<name>/results.{json,txt}
+.venv/bin/python -m lensbench.sweep --data-dir data/model1/train \
+    --models compact resnet18 --seeds 0 1 2 --epochs 25 --out runs/sweep-model1
 ```
 
 Training auto-selects Apple `mps` / `cuda` / `cpu`.
@@ -37,8 +42,9 @@ Training auto-selects Apple `mps` / `cuda` / `cpu`.
 
 - `src/lensbench/data.py` — DeepLense `.npy` folder loader + synthetic stand-in generator
 - `src/lensbench/models.py` — model zoo (compact CNN baseline, adapted ResNet-18)
-- `src/lensbench/metrics.py` — accuracy/AUC, ECE, temperature scaling, MC dropout
-- `src/lensbench/train.py` — training CLI; writes `runs/<name>/report.json`
+- `src/lensbench/metrics.py` — accuracy/AUC, ECE, NLL, temperature scaling, MC dropout, deep-ensemble scoring
+- `src/lensbench/train.py` — single-run training CLI + reusable `run_once`; writes `runs/<name>/report.json`
+- `src/lensbench/sweep.py` — model x seed sweep with deep-ensemble UQ; writes `runs/<name>/results.{json,txt}`
 - `scripts/download_data.py` — dataset fetchers
 - `docs/PAPER_PLAN.md` — target venues, contribution statement, experiment matrix
 - `docs/READING_LIST.md` — annotated papers to read, in order
@@ -46,6 +52,7 @@ Training auto-selects Apple `mps` / `cuda` / `cpu`.
 ## Status
 
 - [x] Pipeline runs end-to-end (synthetic data)
+- [x] Experiment harness: model x seed sweep, mean+/-std, deep-ensemble UQ
 - [ ] Full DeepLense Model I dataset downloaded and verified
 - [ ] Baseline results: compact CNN vs ResNet-18 (accuracy, AUC, ECE)
 - [ ] UQ study: temperature scaling vs MC dropout vs deep ensembles
