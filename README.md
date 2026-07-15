@@ -46,6 +46,7 @@ Training auto-selects Apple `mps` / `cuda` / `cpu`.
 - `src/lensbench/train.py` — single-run training CLI + reusable `run_once`; writes `runs/<name>/report.json`
 - `src/lensbench/sweep.py` — model x seed sweep with deep-ensemble UQ; writes `runs/<name>/results.{json,txt}`
 - `scripts/download_data.py` — dataset fetchers
+- `docs/primer/` — **start here if you're new**: a 7-chapter primer explaining the dark matter physics and every file of code, written for non-physicists
 - `docs/PAPER_PLAN.md` — target venues, contribution statement, experiment matrix
 - `docs/READING_LIST.md` — annotated papers to read, in order
 
